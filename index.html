@@ -208,8 +208,10 @@ async function getWeather(index) {
 }
 
 searchBtn.addEventListener("click", searchCountry);
-input.addEventListener("keydown", e => { if (e.key === "Enter") async function searchCountry() {
-  const name = input.value.trim();
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") searchCountry();
+});
 
   if (!name) {
     showMessage("Please enter a country name.", true);
