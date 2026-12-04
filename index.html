@@ -52,7 +52,7 @@ main { flex: 1; padding: 20px; }
     <input id="searchInput" type="text" placeholder="Search country... e.g. Bangladesh" />
     <button id="searchBtn">Search</button>
   </div>
-  <div id="message">Page is ready. Type a country and click Search.</div>
+  <div id="message">Script is NOT running yet...</div>
 </header>
 
 <main>
@@ -63,8 +63,14 @@ main { flex: 1; padding: 20px; }
   <p>© 2026 Country Explorer. Data from REST Countries & Open-Meteo.</p>
 </footer>
 
+<!-- ======= KEY BLOCK: change ONLY the text between the quotes ======= -->
 <script>
-const const API_KEY = "rc_live_72c8c3a035af428db0dad73c90d461cf"; = "rc_live_72c8c3a035af428db0dad73c90d461cf";
+window.API_KEY = "rc_live_1967f1381a1a43cfb7adca8729840813";
+</script>
+<!-- ================================================================== -->
+
+<script>
+const KEY = (typeof window.API_KEY === "string") ? window.API_KEY : "";
 
 const COUNTRY_API = "https://api.restcountries.com/countries/v5/name";
 const WEATHER_API = "https://api.open-meteo.com/v1/forecast";
@@ -87,6 +93,13 @@ let currentCountries = [];
 function showMessage(text, isError = false) {
   message.textContent = text;
   message.className = isError ? "error" : "";
+}
+
+// This text appears ONLY if the script really runs
+if (!KEY || KEY === "PASTE_YOUR_KEY_HERE") {
+  showMessage("Script is working, BUT the key is missing or the key line is broken.", true);
+} else {
+  showMessage("Script is working. Type a country and click Search.");
 }
 
 function listText(value) {
@@ -115,14 +128,17 @@ function getLatLng(c) {
 async function searchCountry() {
   const name = input.value.trim();
   if (!name) { showMessage("Please type a country name.", true); return; }
-  if (API_KEY === "rc_live_72c8c3a035af428db0dad73c90d461cf") { showMessage("Paste your API key in the code first.", true); return; }
+  if (!KEY || KEY === "PASTE_YOUR_KEY_HERE") {
+    showMessage("Key is missing or the key line is broken. Check the KEY BLOCK in the code.", true);
+    return;
+  }
 
   results.innerHTML = "";
   showMessage("Loading...");
 
   try {
     const url = `${COUNTRY_API}?q=${encodeURIComponent(name)}&limit=12`;
-    const res = await fetch(url, { headers: { Authorization: "Bearer " + API_KEY } });
+    const res = await fetch(url, { headers: { Authorization: "Bearer " + KEY } });
 
     if (res.status === 401) throw new Error("API key is wrong. Check it.");
     if (res.status === 403) throw new Error("Blocked. Check allowed origins on your API Keys page.");
