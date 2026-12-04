@@ -208,7 +208,41 @@ async function getWeather(index) {
 }
 
 searchBtn.addEventListener("click", searchCountry);
-input.addEventListener("keydown", e => { if (e.key === "Enter") searchCountry(); });
+input.addEventListener("keydown", e => { if (e.key === "Enter") async function searchCountry() {
+  const name = input.value.trim();
+
+  if (!name) {
+    showMessage("Please enter a country name.", true);
+    return;
+  }
+
+  results.innerHTML = "";
+  showMessage("Loading...");
+
+  try {
+    const res = await fetch(
+      `/.netlify/functions/countries?q=${encodeURIComponent(name)}`
+    );
+
+    const json = await res.json();
+
+    if (!res.ok) {
+      throw new Error(json.error || "Search failed");
+    }
+
+    currentCountries = json.data?.objects || [];
+
+    if (currentCountries.length === 0) {
+      throw new Error("Country not found.");
+    }
+
+    showMessage("Country found!");
+    renderCountries(currentCountries);
+
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}(); });
 results.addEventListener("click", e => {
   const btn = e.target.closest(".weather-btn");
   if (btn) getWeather(Number(btn.dataset.index));
