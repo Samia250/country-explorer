@@ -5,69 +5,209 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Country Explorer</title>
+
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-body { font-family:"Segoe UI",sans-serif; background:#f1f5f9; color:#1e293b; min-height:100vh; display:flex; flex-direction:column; }
-main { flex:1; padding:20px; }
-.navbar { display:flex; justify-content:space-between; align-items:center; padding:16px 32px; background:#0f172a; color:white; }
-.navbar ul { display:flex; gap:20px; list-style:none; }
-.navbar a { color:#cbd5e1; text-decoration:none; }
-.hero { text-align:center; padding:50px 20px 30px; background:linear-gradient(135deg,#2563eb,#7c3aed); color:white; }
-.hero p { margin:8px 0 20px; }
-.search-box { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
-.search-box input { padding:12px 16px; width:min(380px,90%); border:0; border-radius:8px; font-size:16px; }
-.search-box button { padding:12px 24px; border:0; border-radius:8px; background:#0f172a; color:white; cursor:pointer; }
-#message { margin-top:16px; min-height:22px; }
-#message.error { color:#fecaca; font-weight:bold; }
-.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:24px; max-width:1200px; margin:20px auto; }
-.card { background:white; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px #0002; }
-.card img { width:100%; height:160px; object-fit:cover; }
-.card-body { padding:16px; }
-.card-body h3 { margin-bottom:10px; }
-.card-body p { margin:4px 0; font-size:14px; }
-.weather-btn { margin-top:12px; width:100%; padding:10px; border:0; border-radius:8px; background:#2563eb; color:white; cursor:pointer; }
-.weather-box { margin-top:10px; padding:10px; background:#eff6ff; border-radius:8px; font-size:14px; }
-.weather-box:empty { display:none; }
-.footer { text-align:center; padding:18px; background:#0f172a; color:#94a3b8; }
-@media(max-width:600px) {
- .navbar { padding:14px; flex-wrap:wrap; gap:12px; }
- .navbar h1 { font-size:20px; }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f6fb;
+  color: #222;
+}
+
+header {
+  background: #173b67;
+  color: white;
+  padding: 25px 8%;
+  text-align: center;
+}
+
+header h1 {
+  margin-bottom: 8px;
+}
+
+nav {
+  background: #102c4d;
+  padding: 13px;
+  text-align: center;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 15px;
+  font-weight: bold;
+}
+
+nav a:hover {
+  color: #ffc857;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+.search-area {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.search-area h2 {
+  margin-bottom: 12px;
+  color: #173b67;
+}
+
+.search-area p {
+  margin-bottom: 18px;
+  color: #555;
+}
+
+input {
+  padding: 13px;
+  width: 60%;
+  max-width: 400px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+button {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #1769aa;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+  margin: 5px;
+}
+
+button:hover {
+  background: #104c80;
+}
+
+#message {
+  text-align: center;
+  margin: 20px 0;
+  color: #173b67;
+  font-weight: bold;
+}
+
+.country-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+}
+
+.country-card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.09);
+  text-align: center;
+}
+
+.country-card img {
+  width: 150px;
+  height: 95px;
+  object-fit: contain;
+  margin-bottom: 15px;
+}
+
+.country-card h3 {
+  color: #173b67;
+  margin-bottom: 12px;
+}
+
+.country-card p {
+  margin: 9px 0;
+  color: #444;
+  line-height: 1.4;
+}
+
+.weather-box {
+  margin-top: 15px;
+  padding: 12px;
+  background: #edf5ff;
+  border-radius: 7px;
+  text-align: left;
+  line-height: 1.7;
+}
+
+footer {
+  background: #102c4d;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  margin-top: 45px;
+}
+
+@media (max-width: 600px) {
+  input {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  nav a {
+    margin: 0 7px;
+    font-size: 14px;
+  }
+
+  .container {
+    margin-top: 25px;
+  }
 }
 </style>
 </head>
+
 <body>
 
-<nav class="navbar">
-<h1>🌍 Country Explorer</h1>
-<ul>
-<li><a href="#">Home</a></li>
-<li><a href="#results">Results</a></li>
-</ul>
-</nav>
-
-<header class="hero">
-<h2>Discover any country</h2>
-<p>Search to see flag, population, capital, and live weather.</p>
-<div class="search-box">
-<input id="searchInput" type="text" placeholder="Search country... e.g. Bangladesh">
-<button id="searchBtn">Search</button>
-</div>
-<div id="message">Ready! Search for a country.</div>
+<header>
+  <h1>🌍 Country Explorer</h1>
+  <p>Explore countries and discover their weather</p>
 </header>
 
-<main>
-<div id="results" class="grid"></div>
+<nav>
+  <a href="#">Home</a>
+  <a href="#search">Search Countries</a>
+  <a href="#footer">About</a>
+</nav>
+
+<main class="container" id="search">
+
+  <section class="search-area">
+    <h2>Explore the World</h2>
+    <p>Search for any country to discover its information.</p>
+
+    <input
+      type="text"
+      id="countryInput"
+      placeholder="Enter country name..."
+    >
+
+    <button id="searchBtn">Search</button>
+  </section>
+
+  <div id="message">Ready! Search for a country.</div>
+
+  <section id="results" class="country-grid"></section>
+
 </main>
 
-<footer class="footer">
-<p>© 2026 Country Explorer. Data from REST Countries & Open-Meteo.</p>
+<footer id="footer">
+  <p>© 2026 Country Explorer | Explore the World</p>
 </footer>
 
 <script>
 const COUNTRY_API = "/.netlify/functions/countries";
-const WEATHER_API = "https://api.open-meteo.com/v1/forecast";
 
-const input = document.getElementById("searchInput");
+const input = document.getElementById("countryInput");
 const searchBtn = document.getElementById("searchBtn");
 const results = document.getElementById("results");
 const message = document.getElementById("message");
@@ -76,17 +216,99 @@ let currentCountries = [];
 
 function showMessage(text, error = false) {
   message.textContent = text;
-  message.className = error ? "error" : "";
+  message.style.color = error ? "red" : "#173b67";
 }
 
-const weatherCodes = {
-  0:"Clear sky", 1:"Mainly clear", 2:"Partly cloudy", 3:"Overcast",
-  45:"Fog", 48:"Fog", 51:"Drizzle", 53:"Drizzle", 55:"Drizzle",
-  61:"Light rain", 63:"Rain", 65:"Heavy rain",
-  71:"Light snow", 73:"Snow", 75:"Heavy snow",
-  80:"Rain showers", 81:"Rain showers", 82:"Heavy showers",
-  95:"Thunderstorm", 96:"Thunderstorm", 99:"Thunderstorm"
-};
+function getCapital(country) {
+  const capital = country.capitals?.[0];
+
+  if (typeof capital === "string") {
+    return capital;
+  }
+
+  return capital?.names?.common ||
+         capital?.name ||
+         "Not available";
+}
+
+function getCurrency(country) {
+  const currencies = country.currencies;
+
+  if (!currencies) return "Not available";
+
+  if (Array.isArray(currencies)) {
+    return currencies.map(c =>
+      typeof c === "string"
+        ? c
+        : c.name || c.code || ""
+    ).filter(Boolean).join(", ") || "Not available";
+  }
+
+  if (typeof currencies === "object") {
+    return Object.values(currencies)
+      .map(c => typeof c === "string" ? c : c.name || c.code || "")
+      .filter(Boolean)
+      .join(", ") || "Not available";
+  }
+
+  return "Not available";
+}
+
+function getLanguages(country) {
+  const languages = country.languages;
+
+  if (!languages) return "Not available";
+
+  if (Array.isArray(languages)) {
+    return languages.map(l =>
+      typeof l === "string" ? l : l.name || ""
+    ).filter(Boolean).join(", ") || "Not available";
+  }
+
+  if (typeof languages === "object") {
+    return Object.values(languages).join(", ") || "Not available";
+  }
+
+  return "Not available";
+}
+
+function renderCountries(countries) {
+  results.innerHTML = "";
+
+  countries.forEach((country, index) => {
+    const name = country.names?.common || "Unknown";
+    const capital = getCapital(country);
+    const region = country.region || "Not available";
+    const population = country.population
+      ? Number(country.population).toLocaleString()
+      : "Not available";
+
+    const currency = getCurrency(country);
+    const languages = getLanguages(country);
+    const flag = country.flag?.url_svg || "";
+
+    const card = document.createElement("div");
+    card.className = "country-card";
+
+    card.innerHTML = `
+      ${flag ? `<img src="${flag}" alt="${name} flag">` : ""}
+      <h3>${name}</h3>
+      <p><strong>Capital:</strong> ${capital}</p>
+      <p><strong>Region:</strong> ${region}</p>
+      <p><strong>Population:</strong> ${population}</p>
+      <p><strong>Currency:</strong> ${currency}</p>
+      <p><strong>Languages:</strong> ${languages}</p>
+
+      <button class="weather-btn" data-index="${index}">
+        More Details / Weather
+      </button>
+
+      <div class="weather-box" id="weather-${index}" hidden></div>
+    `;
+
+    results.appendChild(card);
+  });
+}
 
 async function searchCountry() {
   const name = input.value.trim();
@@ -97,6 +319,7 @@ async function searchCountry() {
   }
 
   results.innerHTML = "";
+  currentCountries = [];
   showMessage("Searching...");
 
   try {
@@ -107,16 +330,19 @@ async function searchCountry() {
     const json = await response.json();
 
     if (!response.ok) {
-      throw new Error(json.error || "Search failed. Please try again.");
+      throw new Error(json.error || "Search failed.");
     }
 
     currentCountries = json.data?.objects || [];
 
     if (!currentCountries.length) {
-      throw new Error("Country not found.");
+      throw new Error("Country not found. Try another name.");
     }
 
-    showMessage(`${currentCountries.length} country result(s) found.`);
+    showMessage(
+      `${currentCountries.length} country result(s) found.`
+    );
+
     renderCountries(currentCountries);
 
   } catch (error) {
@@ -124,96 +350,83 @@ async function searchCountry() {
   }
 }
 
-function listText(value) {
-  if (!value) return "N/A";
-  if (Array.isArray(value)) {
-    return value.map(x => typeof x === "object" ? (x.name || x.common || "") : x).filter(Boolean).join(", ") || "N/A";
-  }
-  if (typeof value === "object") {
-    return Object.values(value).map(x => typeof x === "object" ? (x.name || x.common || "") : x).filter(Boolean).join(", ") || "N/A";
-  }
-  return String(value);
-}
-
-function renderCountries(countries) {
-  results.innerHTML = countries.map((c, i) => {
-    const flag = c.flag?.url_svg || c.flag?.url_png ||
-      (c.codes?.alpha_2 ? `https://flags.restcountries.com/v5/w320/${c.codes.alpha_2.toLowerCase()}.png` : "");
-    const capital = c.capitals?.[0]?.name || c.capitals?.[0] || "N/A";
-    const population = c.population?.toLocaleString?.() || c.population || "N/A";
-
-    return `
-      <div class="card">
-        <img src="${flag}" alt="Flag of ${c.names?.common || "country"}">
-        <div class="card-body">
-          <h3>${c.names?.common || "Unknown"}</h3>
-          <p><strong>Capital:</strong> ${capital}</p>
-          <p><strong>Population:</strong> ${population}</p>
-          <p><strong>Region:</strong> ${c.region || "N/A"}</p>
-          <p><strong>Currency:</strong> ${listText(c.currencies)}</p>
-          <p><strong>Languages:</strong> ${listText(c.languages)}</p>
-          <button class="weather-btn" data-index="${i}">More details</button>
-          <div class="weather-box" id="weather-${i}"></div>
-        </div>
-      </div>`;
-  }).join("");
-}
-
-function getCoordinates(country) {
-  const coords = country.coordinates;
-  if (Array.isArray(coords) && coords.length >= 2) {
-    return coords;
-  }
-  const capitalCoords = country.capitals?.[0]?.coordinates;
-  if (Array.isArray(capitalCoords) && capitalCoords.length >= 2) {
-    return capitalCoords;
-  }
-  return null;
-}
-
 async function getWeather(index) {
   const country = currentCountries[index];
   const box = document.getElementById("weather-" + index);
-  const coords = getCoordinates(country);
 
-  if (!coords) {
-    box.textContent = "Weather location is unavailable for this country.";
-    return;
-  }
+  if (!country || !box) return;
 
-  box.textContent = "Loading weather...";
+  box.hidden = false;
+  box.innerHTML = "Loading weather information...";
 
   try {
-    const url = `${WEATHER_API}?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`;
+    const capital = getCapital(country);
 
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("Weather service unavailable.");
+    if (capital === "Not available") {
+      throw new Error("Capital location is unavailable.");
+    }
 
-    const data = await response.json();
-    const cur = data.current;
+    // Find the capital's geographical coordinates
+    const geoResponse = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(capital)}&count=1&language=en&format=json`
+    );
+
+    if (!geoResponse.ok) {
+      throw new Error("Could not find weather location.");
+    }
+
+    const geoData = await geoResponse.json();
+
+    if (!geoData.results || geoData.results.length === 0) {
+      throw new Error("Weather location not found.");
+    }
+
+    const place = geoData.results[0];
+
+    // Get current weather from Open-Meteo
+    const weatherResponse = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m&timezone=auto`
+    );
+
+    if (!weatherResponse.ok) {
+      throw new Error("Weather information unavailable.");
+    }
+
+    const weatherData = await weatherResponse.json();
+    const weather = weatherData.current;
 
     box.innerHTML = `
-      <p><strong>Weather in ${country.names?.common || "Country"}</strong></p>
-      <p>Condition: ${weatherCodes[cur.weather_code] || "N/A"}</p>
-      <p>Temperature: ${cur.temperature_2m}°C</p>
-      <p>Feels like: ${cur.apparent_temperature}°C</p>
-      <p>Today: ${data.daily.temperature_2m_min[0]}°C to ${data.daily.temperature_2m_max[0]}°C</p>
-      <p>Humidity: ${cur.relative_humidity_2m}%</p>
-      <p>Wind: ${cur.wind_speed_10m} km/h</p>`;
+      <h3>☀️ Weather in ${place.name}</h3>
+      <p><strong>Temperature:</strong> ${weather.temperature_2m}°C</p>
+      <p><strong>Feels Like:</strong> ${weather.apparent_temperature}°C</p>
+      <p><strong>Humidity:</strong> ${weather.relative_humidity_2m}%</p>
+      <p><strong>Wind Speed:</strong> ${weather.wind_speed_10m} km/h</p>
+    `;
+
   } catch (error) {
     box.textContent = error.message;
   }
 }
 
+// Search button
 searchBtn.addEventListener("click", searchCountry);
-input.addEventListener("keydown", e => {
-  if (e.key === "Enter") searchCountry();
+
+// Search by pressing Enter
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    searchCountry();
+  }
 });
 
-results.addEventListener("click", e => {
-  const button = e.target.closest(".weather-btn");
-  if (button) getWeather(Number(button.dataset.index));
+// More Details button
+results.addEventListener("click", function(event) {
+  const button = event.target.closest(".weather-btn");
+
+  if (button) {
+    getWeather(Number(button.dataset.index));
+  }
 });
 </script>
+
 </body>
 </html>
