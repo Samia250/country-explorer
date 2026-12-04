@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Country Explorer</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Segoe UI", sans-serif; background: #f1f5f9; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; padding: 20px; }
+.navbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 32px; background: #0f172a; color: #fff; }
+.navbar ul { display: flex; gap: 20px; list-style: none; }
+.navbar a { color: #cbd5e1; text-decoration: none; }
+.navbar a:hover { color: #fff; }
+.hero { text-align: center; padding: 50px 20px 30px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
+.hero p { margin: 8px 0 20px; opacity: .9; }
+.search-box { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.search-box input { padding: 12px 16px; width: min(380px, 90%); border: none; border-radius: 8px; font-size: 16px; }
+.search-box button { padding: 12px 24px; border: none; border-radius: 8px; background: #0f172a; color: #fff; font-size: 16px; cursor: pointer; }
+.search-box button:hover { background: #1e293b; }
+#message { margin-top: 16px; min-height: 22px; }
+#message.error { color: #fecaca; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; max-width: 1200px; margin: 20px auto; }
+.card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.08); transition: transform .2s; }
+.card:hover { transform: translateY(-4px); }
+.card img { width: 100%; height: 160px; object-fit: cover; }
+.card-body { padding: 16px; }
+.card-body h3 { margin-bottom: 10px; }
+.card-body p { margin: 4px 0; font-size: 14px; }
+.weather-btn { margin-top: 12px; width: 100%; padding: 10px; border: none; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; }
+.weather-btn:hover { background: #1d4ed8; }
+.weather-box { margin-top: 10px; padding: 10px; background: #eff6ff; border-radius: 8px; font-size: 14px; }
+.weather-box:empty { display: none; }
+.weather-box .error { color: #d33; }
+.footer { text-align: center; padding: 18px; background: #0f172a; color: #94a3b8; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <h1 class="logo">🌍 Country Explorer</h1>
+  <ul>
+    <li><a href="#">Home</a></li>
+    <li><a href="#results">Results</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <h2>Discover any country</h2>
+  <p>Search to see flag, population, capital, and live weather.</p>
+  <div class="search-box">
+    <input id="searchInput" type="text" placeholder="Search country... e.g. Bangladesh" />
+    <button id="searchBtn">Search</button>
+  </div>
+  <div id="message">Script is NOT running yet...</div>
+</header>
+
+<main>
+  <div id="results" class="grid"></div>
+</main>
+
+<footer class="footer">
+  <p>© 2026 Country Explorer. Data from REST Countries & Open-Meteo.</p>
+</footer>
+
+<!-- ======= KEY BLOCK: change ONLY the text between the quotes ======= -->
+<script>
+window.API_KEY = "rc_live_1967f1381a1a43cfb7adca8729840813";
+</script>
+<!-- ================================================================== -->
+
+<script>
+const KEY = (typeof window.API_KEY === "string") ? window.API_KEY : "";
+
+const COUNTRY_API = const COUNTRY_API = "/.netlify/functions/countries";"https://api.restcountries.com/countries/v5/name";
+const WEATHER_API = "https://api.open-meteo.com/v1/forecast";
+
+const input = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+const results = document.getElementById("results");
+const message = document.getElementById("message");
+
+const weatherCodes = {
+  0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+  45: "Fog", 48: "Rime fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
+  61: "Light rain", 63: "Rain", 65: "Heavy rain", 71: "Light snow", 73: "Snow",
+  75: "Heavy snow", 80: "Rain showers", 81: "Rain showers", 82: "Violent showers",
+  95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with hail"
+};
+
+let currentCountries = [];
+
+function showMessage(text, isError = false) {
+  message.textContent = text;
+  message.className = isError ? "error" : "";
+}
+
+// This text appears ONLY if the script really runs
+if (!KEY || KEY === "PASTE_YOUR_KEY_HERE") {
+  showMessage("Script is working, BUT the key is missing or the key line is broken.", true);
+} else {
+  showMessage("Script is working. Type a country and click Search.");
+}
+
+function listText(value) {
+  if (!value) return "N/A";
+  const items = Array.isArray(value)
+    ? value
+    : Object.entries(value).map(([key, v]) =>
+        typeof v === "object" && v !== null ? { name: v.name || key, ...v } : v);
+  const text = items
+    .map(x => (typeof x !== "object" || x === null) ? x : (x.name || x.english_name || x.english || x.code || ""))
+    .filter(Boolean).join(", ");
+  return text || "N/A";
+}
+
+function getLatLng(c) {
+  const pick = o => {
+    if (!o) return null;
+    if (Array.isArray(o)) return [o[0], o[1]];
+    const lat = o.lat ?? o.latitude;
+    const lng = o.lng ?? o.lon ?? o.longitude;
+    return lat !== undefined && lng !== undefined ? [lat, lng] : null;
+  };
+  return pick(c.capitals?.[0]?.coordinates) || pick(c.coordinates);
+}
+
+async function searchCountry() {
+  const name = input.value.trim();
+  if (!name) { showMessage("Please type a country name.", true); return; }
+  if (!KEY || KEY === "PASTE_YOUR_KEY_HERE") {
+    showMessage("Key is missing or the key line is broken. Check the KEY BLOCK in the code.", true);
+    return;
+  }
+
+  results.innerHTML = "";
+  showMessage("Loading...");
+
+  try {
+    const url = `${COUNTRY_API}?q=${encodeURIComponent(name)}&limit=12`;
+    const res = await fetch(url, { headers: { Authorization: "Bearer " + KEY } });
+
+    if (res.status === 401) throw new Error("API key is wrong. Check it.");
+    if (res.status === 403) throw new Error("Blocked. Check allowed origins on your API Keys page.");
+    if (res.status === 429) throw new Error("Too many requests. Wait 10 seconds.");
+    if (!res.ok) throw new Error("Something went wrong. Status " + res.status);
+
+    const json = await res.json();
+    currentCountries = json.data?.objects || [];
+    if (currentCountries.length === 0) throw new Error(`No country found for "${name}".`);
+
+    showMessage(`${currentCountries.length} result(s) found`);
+    renderCountries(currentCountries);
+  } catch (err) {
+    currentCountries = [];
+    showMessage(err.message, true);
+  }
+}
+
+function renderCountries(countries) {
+  results.innerHTML = countries.map((c, i) => {
+    const flag = c.flag?.url_svg ||
+      (c.codes?.alpha_2 ? `https://flags.restcountries.com/v5/w320/${c.codes.alpha_2.toLowerCase()}.png` : "");
+    const pop = typeof c.population === "number" ? c.population.toLocaleString() : "N/A";
+    return `
+      <div class="card">
+        <img src="${flag}" alt="Flag of ${c.names?.common ?? ""}" />
+        <div class="card-body">
+          <h3>${c.names?.common ?? "Unknown"}</h3>
+          <p><strong>Capital:</strong> ${c.capitals?.[0]?.name ?? "N/A"}</p>
+          <p><strong>Population:</strong> ${pop}</p>
+          <p><strong>Region:</strong> ${c.region ?? "N/A"}</p>
+          <p><strong>Currency:</strong> ${listText(c.currencies)}</p>
+          <p><strong>Languages:</strong> ${listText(c.languages)}</p>
+          <button class="weather-btn" data-index="${i}">More details</button>
+          <div class="weather-box" id="weather-${i}"></div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+async function getWeather(index) {
+  const country = currentCountries[index];
+  const box = document.getElementById("weather-" + index);
+  const latlng = getLatLng(country);
+  if (!latlng) { box.innerHTML = "<p class='error'>No location data available.</p>"; return; }
+
+  const [lat, lon] = latlng;
+  box.innerHTML = "<p>Loading weather...</p>";
+  try {
+    const url = `${WEATHER_API}?latitude=${lat}&longitude=${lon}` +
+      `&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code` +
+      `&daily=temperature_2m_max,temperature_2m_min&timezone=auto`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Weather service unavailable.");
+    const data = await res.json();
+    const cur = data.current;
+    box.innerHTML = `
+      <p><strong>Weather in ${country.capitals?.[0]?.name ?? country.names.common}</strong></p>
+      <p>Condition: ${weatherCodes[cur.weather_code] ?? "N/A"}</p>
+      <p>Temperature: ${cur.temperature_2m}°C (feels like ${cur.apparent_temperature}°C)</p>
+      <p>Today: ${data.daily.temperature_2m_min[0]}°C to ${data.daily.temperature_2m_max[0]}°C</p>
+      <p>Humidity: ${cur.relative_humidity_2m}%</p>
+      <p>Wind: ${cur.wind_speed_10m} km/h</p>`;
+  } catch (err) {
+    box.innerHTML = `<p class="error">${err.message}</p>`;
+  }
+}
+
+searchBtn.addEventListener("click", searchCountry);
+input.addEventListener("keydown", e => { if (e.key === "Enter") searchCountry(); });
+results.addEventListener("click", e => {
+  const btn = e.target.closest(".weather-btn");
+  if (btn) getWeather(Number(btn.dataset.index));
+});
+</script>
+</body>
+</html>
